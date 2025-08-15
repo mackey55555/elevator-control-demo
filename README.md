@@ -1,46 +1,341 @@
-# Getting Started with Create React App
+# エレベーター制御システム デモ
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+## 概要
 
-## Available Scripts
+このシステムは、**授業用教材**として設計された3台エレベーター制御システムのWebデモです。React + TypeScript + Tailwind CSSを使用して構築されており、アルゴリズムの動作原理を視覚的に理解できるようになっています。
 
-In the project directory, you can run:
+## 主な特徴
 
-### `npm start`
+### 🎯 教育目的に最適化
+- **フローチャート連動表示**: アルゴリズムの現在実行ステップをリアルタイム表示
+- **ステップ実行モード**: 一時停止して1つずつ処理を進められる
+- **スコア計算の詳細表示**: 各エレベーターの選択理由を明確化
+- **視覚的な理解促進**: エレベーターの移動をアニメーションで表示
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+### 🏢 システム構成
+- **7階建ての建物**: 各階に上・下の呼び出しボタン
+- **3台のエレベーター**: 各台の状態をリアルタイム表示
+- **優先度制御システム**: 緊急要求と通常要求の処理
+- **故障シミュレーション**: 各エレベーターの故障状態を切り替え可能
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+## アルゴリズムの動作原理
 
-### `npm test`
+### 1. システム監視・呼び出し受付
+1. システム状態監視
+2. 呼び出しボタンが押されたかチェック
+3. 呼び出し情報を記録（発信階・行き先方向・時刻）
+4. 異常検知と対応処理
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### 2. 優先度決定アルゴリズム
+1. 同時に複数の呼び出しがあるか確認
+2. 呼び出し要求を分析
+3. 緊急性判定
+   - 高優先度（火災・医療緊急）→ 最高優先度100点
+   - 通常優先度 → 基本点50点 + 待機分数
+4. 優先度付きキューに登録
 
-### `npm run build`
+### 3. スコア算出・エレベーター選択
+1. 全エレベーターの状態確認
+2. 故障中のエレベーターを除外
+3. **各エレベーターのスコア計算**：
+   - **距離点数**: max(0, 70 - |現在階-要求階| × 10)
+   - **方向点数**: 同方向30点、逆方向0点
+   - **負荷点数**: max(0, 20 - 割り当て要求数 × 5)
+4. スコア比較処理
+5. 同点の場合 → タイブレーカー適用（待機中優先→下の階優先→機番号順）
+6. 最高スコアのエレベーター決定
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+### 4. エレベーター運行制御
+1. 選択されたエレベーターに指令送信
+2. エレベーター移動開始
+3. 目標階への到着確認
+4. ドア操作と乗客の乗降処理
+5. 次の要求の処理
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+### 5. 異常・故障対応処理
+1. 故障の種類判定
+2. 停電・ドア異常・制御系異常への対応
+3. 管理者・保守会社通知
+4. システム復旧または運転停止
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## 使用方法
 
-### `npm run eject`
+### 基本的な操作
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+#### 1. エレベーター呼び出し
+- 各階の「↑」（上向き）または「↓」（下向き）ボタンをクリック
+- 呼び出し要求が待機キューに追加される
+- 自動的に最適なエレベーターが選択される
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+#### 2. 緊急呼び出し
+- 各階の「🚨」ボタンをクリック
+- 最高優先度（100点）で処理される
+- 他の要求より優先的に処理
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+#### 3. 故障シミュレーション
+- 各エレベーターの「正常/故障」ボタンをクリック
+- 故障状態のエレベーターは処理から除外される
+- 残りの正常なエレベーターで処理を継続
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+### ステップ実行モード
 
-## Learn More
+#### 1. ステップモードの開始
+- ヘッダーの「ステップモード OFF」をクリックして「ステップモード ON」に切り替え
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+#### 2. ステップ実行
+- エレベーターを呼び出すと、処理ステップがキューに追加される
+- 「次のステップ」ボタンをクリックして1つずつ処理を進行
+- フローチャートで現在のステップがハイライト表示される
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+#### 3. ステップ制御
+- **次のステップ**: 次の処理ステップを実行
+- **ステップリセット**: ステップ実行を最初から開始
+- **ステップモード OFF**: 通常の自動実行モードに戻す
+
+### システム制御
+
+#### 1. システムリセット
+- ヘッダーの「システムリセット」ボタンをクリック
+- すべての状態を初期状態に戻す
+
+#### 2. 緊急停止
+- ヘッダーの「緊急停止」ボタンをクリック
+- 緊急要求として処理される
+
+## 画面構成
+
+### ヘッダー部分
+- **タイトル**: システム名
+- **ステップ制御**: ステップモードの切り替えと制御
+- **システム制御**: リセットと緊急停止
+
+### メイン表示エリア
+- **建物パネル**: 7階建ての建物と各階の呼び出しボタン
+- **エレベーターパネル**: 3台のエレベーターの現在位置と状態
+- **待機キュー**: 処理中・待機中の要求を優先度順に表示
+- **スコア計算結果**: 各エレベーターのスコア詳細
+- **統計情報**: システムの動作統計
+
+### フローチャート表示
+- **アルゴリズム実行状況**: 現在実行中のステップをハイライト表示
+- **処理グループ**: 5つの処理グループに分かれた20のステップ
+- **ステップ情報**: ステップ実行モード時の進行状況
+
+## 環境構築・実行手順
+
+### 前提条件
+- **Node.js**: バージョン 18.0.0 以上
+- **npm**: バージョン 9.0.0 以上
+- **Git**: バージョン管理システム
+
+### 1. リポジトリのクローン
+```bash
+git clone <repository-url>
+cd elevator-control-demo
+```
+
+### 2. 依存関係のインストール
+```bash
+npm install
+```
+
+### 3. 開発サーバーの起動
+```bash
+npm start
+```
+
+### 4. ブラウザでの確認
+- 自動的にブラウザが開き、`http://localhost:3000` にアクセス
+- 手動でアクセスする場合は、ブラウザで `http://localhost:3000` を開く
+
+### 5. 開発サーバーの停止
+- ターミナルで `Ctrl + C` を押して停止
+
+### その他のコマンド
+
+#### ビルド（本番用）
+```bash
+npm run build
+```
+- `build` フォルダに最適化されたファイルが生成される
+
+#### テスト実行
+```bash
+npm test
+```
+- インタラクティブなテストランナーが起動
+
+#### コード品質チェック
+```bash
+npm run lint
+```
+- ESLintによるコード品質チェック
+
+## 技術仕様
+
+### フレームワーク・ライブラリ
+- **React 19.1.1**: UIフレームワーク
+- **TypeScript 4.9.5**: 型安全な開発
+- **Tailwind CSS 4.1.11**: スタイリング
+
+### 状態管理
+- **useState**: 基本的な状態管理
+- **useEffect**: 副作用の管理
+- **useCallback**: パフォーマンス最適化
+- **useRef**: 最新状態の参照
+
+### アニメーション
+- **CSS Transitions**: エレベーター移動のアニメーション
+- **setInterval**: 定期的な状態更新
+- **setTimeout**: 遅延実行
+
+## 授業での使用方法
+
+### 1. 基本動作の説明
+- ステップモードOFFで自動実行をデモ
+- エレベーター呼び出しの流れを説明
+
+### 2. アルゴリズムの詳細解説
+- ステップモードONで1つずつ実行
+- 各ステップでスコア計算の仕組みを説明
+- フローチャートと実際の動作を連動させて解説
+
+### 3. 故障時の動作確認
+- 故障シミュレーションで堅牢性を説明
+- 残りのエレベーターでの処理継続を確認
+
+### 4. 効率性の比較
+- 異なる呼び出しパターンでの動作を比較
+- 統計情報でシステム効率を確認
+
+## 開発段階
+
+### 完了済み
+- ✅ 段階1: 基本UI作成
+- ✅ 段階2: 基本状態管理
+- ✅ 段階3: 基本スコア計算
+- ✅ 段階4: エレベーター移動
+- ✅ 段階5: キュー管理
+- ✅ 段階6: 高度な機能（故障対応、統計）
+- ✅ 段階7: フローチャート連動表示
+- ✅ 段階8: ステップ実行モード
+
+### 今後の予定
+- 🔄 段階9: シナリオ再生機能
+- 🔄 段階10: 説明モード
+
+## 開発環境のセットアップ
+
+### 推奨開発環境
+- **エディタ**: Visual Studio Code
+- **拡張機能**:
+  - ESLint
+  - Prettier
+  - TypeScript Importer
+  - Tailwind CSS IntelliSense
+
+### 開発用スクリプト
+```bash
+# 開発サーバー起動（ホットリロード付き）
+npm start
+
+# 本番ビルド
+npm run build
+
+# テスト実行
+npm test
+
+# コード品質チェック
+npm run lint
+
+# 型チェック
+npx tsc --noEmit
+```
+
+### ファイル構成
+```
+src/
+├── App.tsx              # メインアプリケーション
+├── index.tsx            # エントリーポイント
+├── index.css            # グローバルスタイル
+├── App.test.tsx         # テストファイル
+└── react-app-env.d.ts   # TypeScript型定義
+
+public/
+├── index.html           # HTMLテンプレート
+└── favicon.ico          # ファビコン
+
+package.json             # 依存関係とスクリプト
+tsconfig.json            # TypeScript設定
+tailwind.config.js       # Tailwind CSS設定
+```
+
+## トラブルシューティング
+
+### 環境構築関連
+
+#### 1. Node.jsのバージョンエラー
+```bash
+# 現在のバージョンを確認
+node --version
+npm --version
+
+# バージョンが古い場合は更新
+# Node.js公式サイトから最新版をダウンロード
+```
+
+#### 2. 依存関係のインストールエラー
+```bash
+# node_modulesを削除して再インストール
+rm -rf node_modules package-lock.json
+npm install
+
+# npmキャッシュをクリア
+npm cache clean --force
+npm install
+```
+
+#### 3. ポート3000が使用中
+```bash
+# 別のポートで起動
+PORT=3001 npm start
+
+# または、使用中のプロセスを確認
+lsof -i :3000
+```
+
+#### 4. ビルドエラー
+```bash
+# TypeScriptの型チェック
+npx tsc --noEmit
+
+# 依存関係の確認
+npm ls
+```
+
+### アプリケーション動作関連
+
+#### 1. エレベーターが動かない
+- ステップモードがONになっていないか確認
+- ブラウザのコンソールでエラーメッセージを確認
+
+#### 2. フローチャートが表示されない
+- CSSファイルが正しく読み込まれているか確認
+- ブラウザの開発者ツールでスタイルを確認
+
+#### 3. ステップモードが動作しない
+- ステップモードが正しくONになっているか確認
+- ステップキューにステップが追加されているか確認
+
+#### 4. ブラウザでの表示が崩れる
+- ブラウザのキャッシュをクリア
+- 開発者ツールでコンソールエラーを確認
+- 別のブラウザで試行
+
+## ライセンス
+
+このプロジェクトは教育目的で作成されており、自由に使用・改変可能です。
+
+## 貢献
+
+バグ報告や機能改善の提案を歓迎します。教育効果の向上のため、ご意見をお聞かせください。
